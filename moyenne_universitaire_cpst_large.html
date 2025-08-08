@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Calculateur Moyenne Annuelle - CPST Algérie</title>
+<style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f8f9fa; }
+    h1 { text-align: center; color: #007BFF; }
+    h2 { color: #007BFF; margin-top: 40px; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 20px; table-layout: fixed; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    th { background: #007BFF; color: white; }
+    input { width: 100%; padding: 5px; box-sizing: border-box; }
+    button { padding: 10px 20px; background: #007BFF; color: white; border: none; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    #resultats { font-size: 1.2em; font-weight: bold; text-align: center; margin-top: 20px; }
+    .header { background: #343a40; color: white; padding: 15px; text-align: center; font-size: 1.3em; border-radius: 8px; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+    📚 Calculateur de Moyenne - Classe Préparatoire Sciences et Technologies (Algérie)
+</div>
+
+<h1>Calcul des Moyennes Semestre & Annuelle</h1>
+
+<h2>Semestre 1</h2>
+<table>
+<thead>
+<tr>
+    <th style="width:30%">Module</th>
+    <th style="width:10%">Coeff</th>
+    <th style="width:15%">Note TD</th>
+    <th style="width:15%">Note TP</th>
+    <th style="width:15%">Note Examen</th>
+    <th style="width:15%">Note finale directe</th>
+</tr>
+</thead>
+<tbody id="table-sem1"></tbody>
+</table>
+
+<h2>Semestre 2</h2>
+<table>
+<thead>
+<tr>
+    <th style="width:30%">Module</th>
+    <th style="width:10%">Coeff</th>
+    <th style="width:15%">Note TD</th>
+    <th style="width:15%">Note TP</th>
+    <th style="width:15%">Note Examen</th>
+    <th style="width:15%">Note finale directe</th>
+</tr>
+</thead>
+<tbody id="table-sem2"></tbody>
+</table>
+
+<button onclick="calculer()">Calculer les Moyennes</button>
+
+<div id="resultats"></div>
+
+<script>
+const sem1 = [
+    ["Analyse (1)", 6, "normal"],
+    ["Algèbre (1)", 3, "normal"],
+    ["Chimie (1)", 5, "special"],
+    ["Physique (1)", 5, "special"],
+    ["Informatique (1)", 3, "special"],
+    ["Probabilités (1)", 3, "normal"],
+    ["Français (1)", 1, "normal"],
+    ["Anglais (1)", 1, "normal"],
+    ["Économie (1)", 1, "normal"],
+    ["Ingénierie humaine (1)", 1, "normal"],
+    ["DAO (1)", 1, "normal"]
+];
+
+const sem2 = [
+    ["Analyse (2)", 5, "normal"],
+    ["Algèbre (2)", 4, "normal"],
+    ["Chimie (2)", 5, "special"],
+    ["Physique (2)", 5, "special"],
+    ["Informatique (2)", 3, "special"],
+    ["Probabilités (2)", 3, "normal"],
+    ["Français (2)", 1, "normal"],
+    ["Anglais (2)", 1, "normal"],
+    ["Économie (2)", 1, "normal"],
+    ["Ingénierie humaine (2)", 1, "normal"],
+    ["DAO (2)", 1, "normal"]
+];
+
+function genererTableau(id, modules) {
+    const tableBody = document.getElementById(id);
+    modules.forEach(([nom, coeff, type]) => {
+        let row = `<tr>
+            <td>${nom}</td>
+            <td><input type="number" step="0.01" value="${coeff}" id="coeff-${nom}"></td>
+            <td><input type="number" step="0.01" id="td-${nom}"></td>
+            <td>${type === "special" ? `<input type="number" step="0.01" id="tp-${nom}">` : "-"}</td>
+            <td><input type="number" step="0.01" id="exam-${nom}"></td>
+            <td><input type="number" step="0.01" id="final-${nom}"></td>
+        </tr>`;
+        tableBody.innerHTML += row;
+    });
+}
+
+genererTableau("table-sem1", sem1);
+genererTableau("table-sem2", sem2);
+
+function calculerMoyenne(modules) {
+    let totalPoints = 0;
+    let totalCoeff = 0;
+
+    modules.forEach(([nom, coeff, type]) => {
+        coeff = parseFloat(document.getElementById(`coeff-${nom}`).value) || coeff;
+        const noteFinaleDirecte = document.getElementById(`final-${nom}`).value;
+        let noteFinale = 0;
+
+        if (noteFinaleDirecte) {
+            noteFinale = parseFloat(noteFinaleDirecte);
+        } else {
+            const td = parseFloat(document.getElementById(`td-${nom}`).value) || 0;
+            const exam = parseFloat(document.getElementById(`exam-${nom}`).value) || 0;
+
+            if (type === "normal") {
+                noteFinale = (0.4 * td) + (0.6 * exam);
+            } else {
+                const tp = parseFloat(document.getElementById(`tp-${nom}`).value) || 0;
+                noteFinale = (0.2 * td) + (0.2 * tp) + (0.6 * exam);
+            }
+        }
+
+        totalPoints += noteFinale * coeff;
+        totalCoeff += coeff;
+    });
+
+    return (totalPoints / totalCoeff).toFixed(2);
+}
+
+function calculer() {
+    const moy1 = calculerMoyenne(sem1);
+    const moy2 = calculerMoyenne(sem2);
+    const moyAnnuelle = ((parseFloat(moy1) + parseFloat(moy2)) / 2).toFixed(2);
+
+    document.getElementById("resultats").innerHTML = `
+        📊 Moyenne S1 : <strong>${moy1}</strong><br>
+        📊 Moyenne S2 : <strong>${moy2}</strong><br>
+        🏆 Moyenne Annuelle : <strong>${moyAnnuelle}</strong>
+    `;
+}
+</script>
+
+</body>
+</html>
